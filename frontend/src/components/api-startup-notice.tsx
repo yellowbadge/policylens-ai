@@ -13,7 +13,7 @@ export function ApiStartupNotice() {
       className="w-full border-b border-border bg-muted px-4 py-2 text-center text-sm text-muted-foreground"
     >
       {status === "slow" ? (
-        <span>Waking up the API — this can take up to a minute after it's been idle…</span>
+        <span>Waking up the API — this can take up to a minute after it has been idle…</span>
       ) : (
         <span>
           The API is taking longer than expected to respond.{" "}

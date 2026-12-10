@@ -51,7 +51,9 @@ export function useApiWarmup() {
   }, []);
 
   useEffect(() => {
-    run();
+    // Deferred to a microtask: `run`'s setState calls must not happen
+    // synchronously within the effect body (react-hooks/set-state-in-effect).
+    Promise.resolve().then(() => run());
   }, [run]);
 
   return { status, attempt, retry: run };
