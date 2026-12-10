@@ -10,15 +10,21 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://localhost/policylens_dev"
 
-    @field_validator("database_url")
+    # Alembic needs a session-level (non-pooled) connection to run DDL.
+    # Unset everywhere except migrations: the app itself always uses
+    # database_url, which on Supabase should point at the pgbouncer
+    # pooler — see docs/SUPABASE_MIGRATION.md.
+    direct_database_url: str | None = None
+
+    @field_validator("database_url", "direct_database_url")
     @classmethod
-    def _use_psycopg_driver(cls, v: str) -> str:
+    def _use_psycopg_driver(cls, v: str | None) -> str | None:
         # Render (and most managed Postgres providers) hand out a plain
         # postgresql:// URL, which SQLAlchemy would otherwise try to open
         # with psycopg2 (not installed here — this project uses psycopg3).
         # Rewriting the scheme here means a provider's connection string
         # can be used as-is, no manual edit needed.
-        if v.startswith("postgresql://"):
+        if v and v.startswith("postgresql://"):
             return "postgresql+psycopg://" + v[len("postgresql://") :]
         return v
 
