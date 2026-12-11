@@ -84,6 +84,16 @@ Milestone 4 (production hardening — rate limiting, admin metrics, structured f
 
 No seed users — sign in with any email via `/login`. In local development (no `EMAIL_PROVIDER` set), the OTP code is returned directly in the API response (`debug_code`) instead of being emailed, so you can log in without configuring Brevo.
 
+### Smoke test
+
+[backend/scripts/smoke_test.py](backend/scripts/smoke_test.py) exercises the full signed-in flow — login → upload → analysis → a cited chat answer — against a real, running API. Run it after every deploy:
+
+```bash
+python backend/scripts/smoke_test.py --base-url https://policylens-api-anqb.onrender.com --email <dedicated test account> --otp-code <code from that inbox>
+```
+
+Against local dev (`EMAIL_PROVIDER` unset) it needs no `--otp-code` — it reads the API's `debug_code` automatically. Run `python backend/scripts/smoke_test.py --help` for every option.
+
 ## Contributing
 
 Issues and PRs are welcome. Before working on the claim simulator or any AI-generated UI text, read [.cursorrules](.cursorrules) — it encodes the accuracy/citation guarantees this project exists to keep. For anything nontrivial, open an issue first to discuss the approach; [docs/BUILD_ORDER.md](docs/BUILD_ORDER.md) has the roadmap and what's intentionally deferred.
