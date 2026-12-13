@@ -15,7 +15,7 @@ docstring_parser==0.18.0
 email-validator==2.3.0
 fastapi==0.162.4
 fastembed==0.9.1
-filelock==4.2.10
+filelock==4.3.0
 fsspec==2026.9.0
 h11==0.16.0
 httpcore2==2.16.0
