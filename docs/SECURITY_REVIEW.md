@@ -31,13 +31,10 @@ Also checked manually:
 - No Jupyter notebooks in the repo. `test-documents/` (real/sample policy
   PDFs) is gitignored and confirmed untracked.
 
-**Finding — GitHub secret scanning and push protection are disabled** on
-this now-public repo (confirmed via the GitHub API:
-`security_and_analysis.secret_scanning.status: disabled`,
-`secret_scanning_push_protection.status: disabled`). Both are free for
-public repos. **Recommend enabling** — this is a repo-settings change, not
-a code change, so it needs you to flip it in Settings → Security (or I can
-if you confirm).
+**Fixed (2026-12-14):** GitHub secret scanning and push protection were
+disabled on this now-public repo; both are now enabled via the API
+(confirmed: `security_and_analysis.secret_scanning.status: enabled`,
+`secret_scanning_push_protection.status: enabled`).
 
 ## P0 — Real credential found
 
@@ -70,8 +67,8 @@ vulnerabilities** in the production dependency graph.
 bumped to `4.5.3` (its only consumer, `huggingface_hub`, requires just
 `>=3.10.0`, so this is compatible).
 
-**Finding — Dependabot alerts/security updates are disabled** on the repo
-(confirmed via API). **Recommend enabling** (repo-settings change).
+**Fixed (2026-12-14):** Dependabot alerts and security updates were
+disabled; both are now enabled via the API.
 
 **Added:** a `dependency-audit` job in CI (`npm audit --omit=dev
 --audit-level=high` + `pip-audit`) so a newly-introduced vulnerable
@@ -94,13 +91,13 @@ dependency fails the build instead of going unnoticed.
 - No releases have been published yet, so there's nothing to verify there.
 - No `CODEOWNERS` file.
 
-**Finding — no branch protection on `main`** (confirmed via API: "Branch
-not protected"). Anyone with write access can currently push directly to
-`main`, or force-push/delete it, with no required review or passing CI.
-**Recommend enabling** branch protection requiring the CI checks (and
-ideally a review) before merge — repo-settings change, needs your
-confirmation (or I can set it up if you tell me the review requirements
-you want).
+**Fixed (2026-12-14):** `main` had no branch protection at all — anyone
+with write access could push directly to it or force-push/delete it, with
+no required CI. Now protected: all four CI jobs (`frontend`, `backend`,
+`migrations`, `dependency-audit`) must pass and be up to date with `main`
+before a merge, force-pushes and deletion are blocked. No required review
+count is set (not enforced via required_pull_request_reviews), since this
+is currently a single-maintainer repo — revisit if that changes.
 
 ## P1 — App and data boundaries
 
@@ -138,19 +135,17 @@ you want).
   continuously and on every push with no third-party Action to trust or
   pin.
 - `SECURITY.md` added, pointing at GitHub's private vulnerability
-  reporting flow (Settings → Security → "Private vulnerability reporting")
-  as the intended report route — that toggle is also off by default and
-  needs enabling in the repo's settings.
+  reporting flow. **Fixed (2026-12-14):** that flow is now enabled
+  (confirmed via API: `private-vulnerability-reporting` → `enabled: true`).
 
-## Still needs your action (repo settings, not code)
+## Still needs your action
 
-1. Enable secret scanning + push protection.
-2. Enable Dependabot alerts/security updates.
-3. Enable branch protection on `main` (require the CI checks; decide if
-   you also want required review).
-4. Enable private vulnerability reporting (works with `SECURITY.md` above).
-5. Rotate the Render database password that was pasted into this session.
+Every repo-settings toggle from this review (secret scanning, push
+protection, Dependabot, branch protection on `main`, private vulnerability
+reporting) is now enabled — see the "Fixed" notes above, all applied via
+the GitHub API on 2026-12-14 and confirmed by reading each setting back.
 
-None of these are code changes, so none are on this branch — say the word
-and I'll flip the ones I can (1, 2, 3, 4 are all doable via the GitHub API)
-once you confirm.
+The one item that still needs you specifically: **rotate the Render
+database password** that was pasted into this chat session on
+2026-12-11 (Dashboard → `policylens-db` → connection settings). That's a
+third-party credential-management action I can't do on your behalf.
